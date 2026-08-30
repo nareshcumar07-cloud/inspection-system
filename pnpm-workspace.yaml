@@ -1,8 +1,11 @@
 allowBuilds:
   '@google/genai': true
+  '@prisma/client': true
+  '@prisma/engines': true
   core-js: true
   esbuild: true
   msgpackr-extract: true
+  prisma: true
   protobufjs: true
   tesseract.js: true
   workerd: true
