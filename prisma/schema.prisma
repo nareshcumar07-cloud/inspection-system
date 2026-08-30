@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Inspection {
+  id              String           @id @default(cuid())
+  product         String
+  category        String
+  manufacturer    String
+  date            String           // e.g. "12/05/2024"
+  image           String?          // URL or base64
+  result          String           // "PASS", "ISSUE", "REVIEW"
+  issues          Int
+  checksPassed    Int
+  checksTotal     Int
+  confidence      Int              // Overall confidence score (percentage)
+  fields          ExtractedField[]
+  checklist       ChecklistItem[]
+  createdAt       DateTime         @default(now())
+}
+
+model ExtractedField {
+  id           String     @id @default(cuid())
+  key          String
+  label        String
+  value        String
+  confidence   Int
+  status       String     // "PASS", "ISSUE", "REVIEW"
+  box          String     // Store JSON array as string: "[x, y, w, h]"
+  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  inspectionId String
+}
+
+model ChecklistItem {
+  id           String     @id @default(cuid())
+  fieldKey     String
+  label        String
+  status       String     // "PASS", "ISSUE", "REVIEW"
+  confidence   Int
+  requirement  String
+  explanation  String
+  source       String
+  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  inspectionId String
+}

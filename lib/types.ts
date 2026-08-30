@@ -11,12 +11,40 @@ export type ProductCategory =
   | "Beverage"
   | "Cosmetics"
 
+export interface LlmField {
+  value: string | null
+  confidence: number
+  source_text: string | null
+  bbox: [number, number, number, number] | null
+}
+
+export interface LlmExtractionResult {
+  brand_name: LlmField
+  product_name: LlmField
+  mrp: LlmField
+  net_quantity: LlmField
+  manufacturer_name: LlmField
+  manufacturer_address: LlmField
+  packer_name: LlmField
+  packer_address: LlmField
+  importer_name: LlmField
+  importer_address: LlmField
+  manufacturing_or_packing_date: LlmField
+  expiry_or_best_before: LlmField
+  batch_or_lot_number: LlmField
+  consumer_care_details: LlmField
+  country_of_origin: LlmField
+  other_relevant_declarations: string[]
+  notes: string[]
+}
+
 export interface ExtractedField {
   key: string
   label: string
   value: string
   confidence: number
   status: FieldStatus
+  uiStatus?: string
   /** normalized bounding box in % of image [x, y, w, h] */
   box: [number, number, number, number]
 }
@@ -43,10 +71,12 @@ export interface Inspection {
   inspector: string
   issues: number
   image: string
+  thumbnails?: string[]
   fields: ExtractedField[]
   checklist: ChecklistItem[]
   checksPassed: number
   checksTotal: number
+  llmFields?: Record<string, LlmField>
 }
 
 export interface Product {

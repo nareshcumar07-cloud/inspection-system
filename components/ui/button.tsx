@@ -49,17 +49,27 @@ function Button({
   children,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  // Bypass Base UI for asChild completely to prevent click/routing interception on Links
   if (asChild && React.isValidElement(children)) {
-    return (
-      <ButtonPrimitive
-        data-slot="button"
-        className={cn(buttonVariants({ variant, size, className }))}
-        render={children}
-        {...props}
-      />
-    )
+    const child = children as React.ReactElement;
+    return React.cloneElement(child, {
+      className: cn(buttonVariants({ variant, size, className }), child.props.className),
+      ...props
+    } as any)
   }
 
+  // Handle non-native render props passed directly (e.g. from Topbar)
+  if (props.render && React.isValidElement(props.render) && props.render.type !== 'button') {
+    const child = props.render as React.ReactElement;
+    const { render, nativeButton, ...restProps } = props as any;
+    return React.cloneElement(child, {
+      className: cn(buttonVariants({ variant, size, className }), child.props.className, className),
+      children: children || child.props.children,
+      ...restProps
+    } as any)
+  }
+
+  // Fallback to Base UI ButtonPrimitive for native buttons
   return (
     <ButtonPrimitive
       data-slot="button"

@@ -13,3 +13,11 @@ __v0_jsx-dev-runtime.ts
 node_modules
 .next/
 .DS_Store
+# Local AI/development tool files
+.agents/
+.claude/
+.cursor/
+.devin/
+
+# TypeScript build cache
+*.tsbuildinfo
